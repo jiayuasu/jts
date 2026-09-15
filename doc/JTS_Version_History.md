@@ -71,6 +71,7 @@ Distributions for older JTS versions can be obtained at the
 * Make `HalfEdge.compareAngularDirection` more robust (#1224)
 * Improve `Quadrant` computation robustness by using vector endpoints (#1226)
 * Fix `WKBReader` to preserve XY, XYZ, XYM and XYZM coordinate dimensions for empty points and polygons ([jiayuasu/jts#5](https://github.com/jiayuasu/jts/pull/5))
+* Fix NaN handling in `LinearLocation` and `EdgeIntersection` `compareTo` (#1229)
 
 ### Performance Improvements
 
