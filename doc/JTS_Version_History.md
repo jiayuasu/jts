@@ -73,7 +73,8 @@ Distributions for older JTS versions can be obtained at the
 * Improve `Quadrant` computation robustness by using vector endpoints (#1226)
 * Fix `WKBReader` to preserve XY, XYZ, XYM and XYZM coordinate dimensions for empty points and polygons ([jiayuasu/jts#5](https://github.com/jiayuasu/jts/pull/5))
 * Fix NaN handling in `LinearLocation` and `EdgeIntersection` `compareTo` (#1229)
-* Fix RelateNG empty hole handling (#1256)
+* Fix `RelateNG` empty hole handling (#1256)
+* Fix `RelateNG` handling of repeated points in GeometryCollections (#1257)
 
 ### Performance Improvements
 
