@@ -33,6 +33,7 @@ import org.locationtech.jts.geom.MultiPoint;
 import org.locationtech.jts.geom.MultiPolygon;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.geom.Polygonal;
 import org.locationtech.jts.geom.util.ComponentCoordinateExtracter;
 import org.locationtech.jts.geom.util.PointExtracter;
 
@@ -53,7 +54,6 @@ class RelateGeometry {
   private Set<Coordinate> uniquePoints;
   private BoundaryNodeRule boundaryNodeRule;
   private RelatePointLocator locator;
-  private int elementId = 0;
   private boolean hasPoints;
   private boolean hasLines;
   private boolean hasAreas;
@@ -251,30 +251,43 @@ class RelateGeometry {
   
   /**
    * Indicates whether the geometry requires self-noding 
-   * for correct evaluation of specific spatial predicates. 
-   * Self-noding is required for geometries which may self-cross
-   * - i.e. lines, and overlapping elements in GeometryCollections.
-   * Self-noding is not required for polygonal geometries,
-   * since they can only touch at vertices.
+   * for correct evaluation of spatial predicates which need it. 
+   * <p>
+   * Generally self-noding is required for geometries containing
+   * edges (i.e. polygons or lines).
+   * However, a single polygon which does not contain holes 
+   * do not need to be self-noded.
+   * Self-noding is not required because the shell of a valid Polygon cannot self-touch
+   * (whereas valid MultiPolygons and holes can self-touch.)
+   * This is a relatively common case, so is worth checking for efficiency. 
    * 
    * @return true if self-noding is required for this geometry
    */
   public boolean isSelfNodingRequired() {
-    if (geom instanceof Point
-        || geom instanceof MultiPoint
-        || geom instanceof Polygon
-        || geom instanceof MultiPolygon)
-        return false;
-    //-- a GC with a single polygon does not need noding
-    if (hasAreas && geom.getNumGeometries() == 1) 
+    //-- Geometries with only points do not need noding
+    if (! hasEdges())
       return false;
-    //-- GCs with only points do not need noding
-    if (! hasAreas && ! hasLines)
-      return false;
+    
+    // See https://github.com/libgeos/geos/issues/1558
+    if (isSinglePolygonNoHoles(geom))
+    	return false;
+    //TODO: could avoid self-noding GC with single polygon with no holes
     return true;
   }
 
-  /**
+  private static boolean isSinglePolygonNoHoles(Geometry geom) {
+  	if (! (geom instanceof Polygonal)) {
+  		return false;
+  	}
+  	if (geom.getNumGeometries() > 1)
+  		return false;
+  	
+		Polygon poly = (Polygon) geom.getGeometryN(0);
+		boolean hasHole = poly.getNumInteriorRing() > 0;
+  	return ! hasHole;
+	}
+
+	/**
    * Tests whether the geometry has polygonal topology.
    * This is not the case if it is a GeometryCollection 
    * containing more than one polygon (since they may overlap
@@ -337,18 +350,33 @@ class RelateGeometry {
    * Extract RelateSegmentStrings from the geometry which 
    * intersect a given envelope.  
    * If the envelope is null all edges are extracted.
-   * @param geomA 
    * 
-   * @param env the envelope to extract around (may be null)
+   * @param isA the input parameter
+   * @param env the envelope to extract over (null to extract all segStrings)
    * @return a list of RelateSegmentStrings
    */
   public List<RelateSegmentString> extractSegmentStrings(boolean isA, Envelope env) {
     List<RelateSegmentString> segStrings = new ArrayList<RelateSegmentString>();
-    extractSegmentStrings(isA, env, geom, segStrings);
+    extractSegmentStrings(isA, env, geom, 0, segStrings);
     return segStrings;
   }
   
-  private void extractSegmentStrings(boolean isA, Envelope env, Geometry geom, List<RelateSegmentString> segStrings) {
+  /**
+   * Extracts RelateSegmentStrings from the linework of geometry 
+   * (which may be atomic or a collection,
+   * in which case this is called recursively).
+   * The elementId is the index of atomic geometries scanned.
+   * It is initially passed in as 0. 
+   * 
+   * @param isA the input parameter
+   * @param env the envelope to extract over (null to extract all segStrings)
+   * @param geom the geometry to extract from
+   * @param elementId the geometry element id
+   * @param segStrings the extracted segstrings
+   * @return the updated element id
+   */
+  private int extractSegmentStrings(boolean isA, Envelope env, Geometry geom, 
+  		int elementId, List<RelateSegmentString> segStrings) {
     //-- record if parent is MultiPolygon
     MultiPolygon parentPolygonal = null;
     if (geom instanceof MultiPolygon) {
@@ -358,23 +386,24 @@ class RelateGeometry {
     for (int i = 0; i < geom.getNumGeometries(); i++) {
       Geometry g = geom.getGeometryN(i);
       if (g instanceof GeometryCollection) {
-        extractSegmentStrings(isA, env, g, segStrings);
+      	elementId = extractSegmentStrings(isA, env, g, elementId, segStrings);
       }
       else {
-        extractSegmentStringsFromAtomic(isA, g, parentPolygonal, env, segStrings);
+      	elementId++;
+      	extractSegmentStringsFromAtomic(isA, g, parentPolygonal, env, elementId, segStrings);
       }
     }
+    return elementId;
   }
   
   private void extractSegmentStringsFromAtomic(boolean isA, Geometry geom, MultiPolygon parentPolygonal, Envelope env, 
-      List<RelateSegmentString> segStrings) {
+      final int elementId, List<RelateSegmentString> segStrings) {
     if (geom.isEmpty())
       return;
     boolean doExtract = env == null || env.intersects(geom.getEnvelopeInternal());
     if (! doExtract)
       return;
     
-    elementId++;
     if (geom instanceof LineString) {
       RelateSegmentString ss = RelateSegmentString.createLine(geom.getCoordinates(), isA, elementId, this);
       segStrings.add(ss);
@@ -382,15 +411,15 @@ class RelateGeometry {
     else if (geom instanceof Polygon) {
       Polygon poly = (Polygon) geom;
       Geometry parentPoly = parentPolygonal != null ? parentPolygonal : poly;
-      extractRingToSegmentString(isA, poly.getExteriorRing(), 0, env, parentPoly, segStrings);
+      extractRingToSegmentString(isA, poly.getExteriorRing(), 0, env, parentPoly, elementId,segStrings);
       for (int i = 0; i < poly.getNumInteriorRing(); i++) {
-        extractRingToSegmentString(isA, poly.getInteriorRingN(i), i+1, env, parentPoly, segStrings);        
+        extractRingToSegmentString(isA, poly.getInteriorRingN(i), i+1, env, parentPoly, elementId, segStrings);        
       }
     }
   }
 
   private void extractRingToSegmentString(boolean isA, LinearRing ring, int ringId, Envelope env,
-      Geometry parentPoly, List<RelateSegmentString> segStrings) {
+      Geometry parentPoly, int elementId, List<RelateSegmentString> segStrings) {
     if (ring.isEmpty())
       return;
     if (env != null && ! env.intersects(ring.getEnvelopeInternal()))

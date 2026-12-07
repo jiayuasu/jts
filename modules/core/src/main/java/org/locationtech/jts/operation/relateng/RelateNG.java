@@ -493,6 +493,9 @@ public class RelateNG
           return true;
         }
         for (int j = 0; j < poly.getNumInteriorRing(); j++) {
+        	LinearRing hole = poly.getInteriorRingN(j);
+        	if (hole.isEmpty())
+        		continue;
           hasExteriorIntersection |= computeAreaVertex(geom, isA, poly.getInteriorRingN(j), geomTarget, topoComputer);        
           if (topoComputer.isResultKnown()) {
             return true;
@@ -504,7 +507,7 @@ public class RelateNG
   }
 
   private boolean computeAreaVertex(RelateGeometry geom, boolean isA, LinearRing ring, RelateGeometry geomTarget, TopologyComputer topoComputer) {
-    //TODO: use extremal (highest) point to ensure one is on boundary of polygon cluster
+  	//TODO: use extremal (highest) point to ensure one is on boundary of polygon cluster
     Coordinate pt = ring.getCoordinate();
     
     int locArea = geom.locateAreaVertex(pt);
@@ -547,6 +550,7 @@ public class RelateNG
   private void computeEdgesMutual(List<RelateSegmentString> edgesB, Envelope envInt, EdgeSegmentIntersector intersector) {
     //-- in prepared mode the A edge index is reused
     if (edgeMutualInt == null) {  
+    	// in prepared mode all A edges are extracted so they are present in index
       Envelope envExtract = geomA.isPrepared() ? null : envInt;
       List<RelateSegmentString> edgesA = geomA.extractSegmentStrings(GEOM_A, envExtract);
       edgeMutualInt = new MCIndexSegmentSetMutualIntersector(edgesA, envExtract);
