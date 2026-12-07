@@ -115,14 +115,14 @@ The XML test format can be executed using the **JTS TestRunner**, or imported in
 
   2. From the *Local check configuration* tab use *new* to create a check configuration.
 
-  3. Setup a *Project Relative Configuration* named `jts`, selecting ``build-tools/src/main/resources/jts/checkstyle.xml``
+  3. Setup a *Project Relative Configuration* named `jts`, selecting ``jts/build-tools/src/main/resources/jts/checkstyle.xml``
      
   4. Press *Additional properties* to open the *Additional Checkstyle configuration file properties* dialog.
   
   5. Press *Find unresolved properties* to define:
      
      * property `checkstyle.header.file` value: Absolute path to `src/main/resources/jts/header.txt`
-     * property `checkstyle.header.file`value: Absolute path to `src/main/resources/jts/suppressions.xml`
+     * property `checkstyle.suppressions.file`value: Absolute path to `src/main/resources/jts/suppressions.xml`
 
   6. From the *Main* tab:
      

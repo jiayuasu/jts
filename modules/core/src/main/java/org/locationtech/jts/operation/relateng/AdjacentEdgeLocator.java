@@ -16,6 +16,7 @@ import java.util.List;
 
 import org.locationtech.jts.algorithm.PointLocation;
 import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.CoordinateArrays;
 import org.locationtech.jts.geom.Dimension;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
@@ -76,9 +77,6 @@ class AdjacentEdgeLocator {
   }
 
   private NodeSection createSection(Coordinate p, Coordinate prev, Coordinate next) {
-    if (prev.distance(p) == 0 || next.distance(p) == 0) {
-      System.out.println("Found zero-length section segment");
-    };
     NodeSection ns = new NodeSection(true, Dimension.A, 1, 0, null, false, prev, p, next);
     return ns;
   }
@@ -109,9 +107,14 @@ class AdjacentEdgeLocator {
   }
 
   private void addRing(LinearRing ring, boolean requireCW) {
-    //TODO: remove repeated points?
-    Coordinate[] pts = RelateGeometry.orient(ring.getCoordinates(), requireCW);  
-    ringList.add(pts);
+  	if (ring.isEmpty())
+  		return;
+  	Coordinate[] pts = ring.getCoordinates();
+  	if (CoordinateArrays.hasRepeatedPoints(pts)) {
+  		pts = CoordinateArrays.removeRepeatedPoints(pts);
+  	}
+    Coordinate[] ptsOrient = RelateGeometry.orient(pts, requireCW);  
+    ringList.add(ptsOrient);
   }
 
 }
