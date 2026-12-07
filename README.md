@@ -2,7 +2,7 @@
 
 This branch builds JTS under `org.datasyslab:jts-core`. It is a fork of upstream
 development code based on
-[`196280f2`](https://github.com/locationtech/jts/commit/196280f206187d91b70d0cf34e12ec6b143a4617),
+[`7e2b0e5d`](https://github.com/locationtech/jts/commit/7e2b0e5d53fa411d6b58b8e5b395b1361f9711f8),
 not an official JTS 1.21.0 release, and it keeps the `org.locationtech.jts.*`
 Java packages and the upstream licenses. Use it in place of
 `org.locationtech.jts:jts-core`, and exclude the upstream artifact from
@@ -21,7 +21,7 @@ See [RELEASING.md](RELEASING.md) for build and publishing instructions.
 | `org.datasyslab.jts.io.WKBReader` | Reader with the fork's empty-geometry fixes that can keep declared coordinate layouts |
 | `org.datasyslab.jts.io.WKTReader` | Reader that can keep declared coordinate layouts |
 | `org.datasyslab.jts.io.WKBWriter` | Writer that can write declared coordinate layouts |
-| `org.datasyslab.jts.io.WKTWriter` | Writer that preserves floating-point ordinates through a WKT round trip and handles empty geometries |
+| `org.datasyslab.jts.io.WKTWriter` | Writer with the fork's empty-geometry fixes |
 | `org.datasyslab.jts.geom.util.GeometryCopier` | Structure-preserving copies into a requested factory |
 | `org.datasyslab.jts.geom.impl.DeclaredCoordinateSequence`, `DeclaredCoordinateSequenceFactory` | Sequences that record a declared XY, XYZ, XYM or XYZM layout |
 

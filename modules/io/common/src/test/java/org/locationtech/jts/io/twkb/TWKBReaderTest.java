@@ -12,7 +12,6 @@
  */
 package org.locationtech.jts.io.twkb;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -104,82 +103,6 @@ public class TWKBReaderTest {
 
     public @Test void testGeometryCollections() throws ParseException {
         testReadAll(testSupport.getGeometryCollections());
-    }
-
-    public @Test void testNegativeMemberCount() {
-        checkParseException("0500FFFFFFFF0F");
-        checkParseException("0600FFFFFFFF0F");
-        checkParseException("0700FFFFFFFF0F");
-    }
-
-    public @Test void testPointCountTooLarge() {
-        checkParseException("0200FFFFFFFF07");
-        checkParseException("0200FFFFFFFF03");
-        checkParseException("0400FFFFFFFF03");
-    }
-
-    public @Test void testRingCountTooLarge() {
-        checkParseException("0300FFFFFFFF0700");
-    }
-
-    public @Test void testMemberCountTooLarge() {
-        checkParseException("0500FFFFFFFF07");
-        checkParseException("0600FFFFFFFF07");
-        checkParseException("0700FFFFFFFF07");
-    }
-
-    public @Test void testInvalidGeometryType() {
-        checkParseException("0000");
-        checkParseException("0800");
-    }
-
-    public @Test void testVarintTooLong() {
-        checkParseException("0200FFFFFFFFFFFF");
-    }
-
-    public @Test void testNestedCountsExceedInput() {
-        // each count fits the 13 byte input, but their total does not
-        try {
-            reader.read(WKBReader.hexToBytes("07000507000507000501000000"));
-            fail("Expected ParseException");
-        } catch (ParseException e) {
-            assertEquals("nmembers value is too large", e.getMessage());
-        }
-    }
-
-    public @Test void testNestedGeometryCollection() throws ParseException {
-        assertEquals(1, reader.read(nest(Budget.MAX_DEPTH)).getNumPoints());
-        try {
-            reader.read(nest(Budget.MAX_DEPTH + 1));
-            fail("Expected ParseException");
-        } catch (ParseException e) {
-            assertEquals("Geometry nesting depth exceeds maximum of " + Budget.MAX_DEPTH,
-                e.getMessage());
-        }
-    }
-
-    private static byte[] nest(int depth) {
-        StringBuilder twkb = new StringBuilder();
-        for (int i = 0; i < depth; i++) {
-            twkb.append("070001");
-        }
-        return WKBReader.hexToBytes(twkb.append("01000000").toString());
-    }
-
-    public @Test void testParseMaxBytes() {
-        assertEquals(Integer.MAX_VALUE, Budget.parseMaxBytes(null));
-        assertEquals(Integer.MAX_VALUE, Budget.parseMaxBytes("abc"));
-        assertEquals(Integer.MAX_VALUE, Budget.parseMaxBytes("0"));
-        assertEquals(1048576, Budget.parseMaxBytes(" 1048576 "));
-    }
-
-    private void checkParseException(String encodedHex) {
-        try {
-            reader.read(WKBReader.hexToBytes(encodedHex));
-            fail("Expected ParseException for " + encodedHex);
-        } catch (ParseException e) {
-            // expected
-        }
     }
 
     private void testReadAll(List<TWKBTestData> testData) throws ParseException {

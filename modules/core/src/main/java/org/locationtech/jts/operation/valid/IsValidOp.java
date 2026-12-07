@@ -11,13 +11,11 @@
  */
 package org.locationtech.jts.operation.valid;
 
-import org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryCollection;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.LinearRing;
-import org.locationtech.jts.geom.Location;
 import org.locationtech.jts.geom.MultiPoint;
 import org.locationtech.jts.geom.MultiPolygon;
 import org.locationtech.jts.geom.Point;
@@ -34,13 +32,6 @@ public class IsValidOp
 {
   private static final int MIN_SIZE_LINESTRING = 2;
   private static final int MIN_SIZE_RING = 4;
-  /**
-   * Polygons with at least this many holes use an indexed shell locator
-   * to check that holes are inside the shell.
-   * Building the index costs about as much as scanning the shell for 20 holes
-   * (see IsValidHolesInShellPerfTest).
-   */
-  private static final int MIN_HOLES_INDEXED_SHELL = 20;
 
   /**
    * Tests whether a {@link Geometry} is valid.
@@ -447,10 +438,6 @@ public class IsValidOp
     
     LinearRing shell = poly.getExteriorRing();
     boolean isShellEmpty = shell.isEmpty();
-    IndexedPointInAreaLocator shellLocator = null;
-    if (! isShellEmpty && poly.getNumInteriorRing() >= MIN_HOLES_INDEXED_SHELL) {
-      shellLocator = new IndexedPointInAreaLocator(shell);
-    }
     
     for (int i = 0; i < poly.getNumInteriorRing(); i++) {
       LinearRing hole = poly.getInteriorRingN(i);
@@ -461,7 +448,7 @@ public class IsValidOp
         invalidPt = hole.getCoordinate();
       }
       else {
-        invalidPt = findHoleOutsideShellPoint(hole, shell, shellLocator);
+        invalidPt = findHoleOutsideShellPoint(hole, shell);
       }
       if (invalidPt != null) {
         logInvalid(TopologyValidationError.HOLE_OUTSIDE_SHELL,
@@ -480,11 +467,9 @@ public class IsValidOp
    * 
    * @param hole the hole to test
    * @param shell the polygon shell to test against
-   * @param shellLocator the indexed locator for the shell, or null to scan the shell
    * @return a hole point outside the shell, or null if it is inside
    */
-  private Coordinate findHoleOutsideShellPoint(LinearRing hole, LinearRing shell,
-      IndexedPointInAreaLocator shellLocator) {
+  private Coordinate findHoleOutsideShellPoint(LinearRing hole, LinearRing shell) {
     Coordinate holePt0 = hole.getCoordinateN(0);
     /**
      * If hole envelope is not covered by shell, it must be outside
@@ -493,12 +478,6 @@ public class IsValidOp
       //TODO: find hole pt outside shell env
       return holePt0;
     
-    if (shellLocator != null) {
-      int loc = shellLocator.locate(holePt0);
-      if (loc == Location.EXTERIOR) return holePt0;
-      if (loc == Location.INTERIOR) return null;
-      //-- hole point is on the shell, so check which side of the shell the hole edge from it goes
-    }
     if (PolygonTopologyAnalyzer.isRingNested(hole, shell))
       return null;  
     //TODO: find hole point outside shell

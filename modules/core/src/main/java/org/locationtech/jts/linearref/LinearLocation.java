@@ -330,8 +330,10 @@ public class LinearLocation
     if (segmentIndex < other.segmentIndex) return -1;
     if (segmentIndex > other.segmentIndex) return 1;
     // same segment, so compare segment fraction
-    // Double.compare is used to ensure consistency with equals/hashCode for NaN
-    return Double.compare(segmentFraction, other.segmentFraction);
+    if (segmentFraction < other.segmentFraction) return -1;
+    if (segmentFraction > other.segmentFraction) return 1;
+    // same location
+    return 0;
   }
 
   /**

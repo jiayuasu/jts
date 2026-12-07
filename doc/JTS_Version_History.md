@@ -40,7 +40,6 @@ Distributions for older JTS versions can be obtained at the
 * Allow `WKTReader` to read `Inf` and `-Inf` ordinates (#1166, #1167)
 * Fix `KMLReader` XML parser security hole (#1204)
 * Add `setRandom(Random)` to `RandomPointsBuilder` and `RandomPointsInGridBuilder` (#1214)
-* Use `GeometryFixer` for `DouglasPeuckerSimplifier` and `Densifier` repairs (#1235)
 
 ### Bug Fixes
 
@@ -72,14 +71,6 @@ Distributions for older JTS versions can be obtained at the
 * Make `HalfEdge.compareAngularDirection` more robust (#1224)
 * Improve `Quadrant` computation robustness by using vector endpoints (#1226)
 * Fix `WKBReader` to preserve XY, XYZ, XYM and XYZM coordinate dimensions for empty points and polygons ([jiayuasu/jts#5](https://github.com/jiayuasu/jts/pull/5))
-* Fix NaN handling in `LinearLocation` and `EdgeIntersection` `compareTo` (#1229)
-* Fix `RelateNG` empty hole handling (#1256)
-* Fix `RelateNG` handling of repeated points in GeometryCollections (#1257)
-* Fix `RelateNG` strategy for avoiding self-noding (#1259)
-* Fix `RelateNG` self-noding check for MultiPolygons (#1260)
-* Fix `IsSimpleOp` for empty MultiPoint elements (#1245)
-* Fix `RelateGeometry` to avoid potential overflow of `elementId` (#1261)
-* Ignore repeated interior vertices when testing simplicity (#1267)
 
 ### Performance Improvements
 
@@ -88,7 +79,6 @@ Distributions for older JTS versions can be obtained at the
 * Add `MathUtil.hypot` function and use it for length calculations (#1112)
 * Improve `LineStringSnapper` performance by using squared distance (#1111)
 * Add spatial index to OverlayNG `PolygonBuilder.placeFreeHoles` (#1173)
-* Improve `IsValidOp` performance for polygons with many holes (#1251)
 
 ## JTS TestBuilder
 
