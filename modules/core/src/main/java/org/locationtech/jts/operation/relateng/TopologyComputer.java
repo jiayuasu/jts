@@ -118,21 +118,24 @@ class TopologyComputer {
    * Indicates whether the input geometries require self-noding 
    * for correct evaluation of specific spatial predicates. 
    * Self-noding is required for geometries which may 
-   * have self-crossing or non-noded self-touching linework,
+   * have self-crossing linework,
    * or may have lines lying in the boundary of an area.
-   * Self-noding causes nodes created by 
-   * at crosses and touches to be computed explicitly,
-   * which is required for correct topology building at the node.
-   * Canonical examples include a self-crossing line tested against a single segment 
-   * identical to one of the crossed segments; 
-   * and two elements of a MultiPolygon touching at a vertex and and edge.
+   * This causes the coordinates of nodes created by 
+   * crossing segments to be computed explicitly.
+   * This ensures that node locations match in situations
+   * where a self-crossing and mutual crossing occur at the same logical location.
+   * The canonical example is a self-crossing line tested against a single segment 
+   * identical to one of the crossed segments.
    * 
    * Currently, requiring self-noding prevents noder caching.
-   * So it is more efficient to limit the cases which require self-noding.
-   * However, avoiding self-noding needs to be conservative, to ensure 
-   * correct predicate evaluation.
-   * Currently self-noding is required for most geometry containing
-   * edges, except for the (common) case of a polygon with no holes. 
+   * So it it important to limit the cases which require self-noding.
+   * Currently self-noding is required for:
+   * <ul>
+   * <li>A geoms which require self-noding (lines or GCs, except for single-polygon GCs)
+   * <li>B geoms which are mixed A/L GCs
+   * </ul>
+   * Note that linear B inputs do not require self-noding in all cases.
+   * In particular, if A is polygonal then predicates with linear B do not require self-noding.
    * 
    * @return true if self-noding is required
    */
@@ -140,10 +143,13 @@ class TopologyComputer {
     if (! predicate.requireSelfNoding())
       return false;
     
-    if (geomA.isSelfNodingRequired() 
-    		|| geomB.isSelfNodingRequired()) 
+    if (geomA.isSelfNodingRequired()) 
       return true;
     
+    //-- if B is a mixed GC with A and L require full noding
+    if (geomB.hasAreaAndLine())
+      return true;
+
     return false;
   }
   

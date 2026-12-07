@@ -56,7 +56,7 @@ submitted to Central as a complete release.
 
 ## Build the isolated IO patch
 
-`org.datasyslab:jts-io-patch:1.21.0-datasyslab-4` is an independently built
+`org.datasyslab:jts-io-patch:1.21.0-datasyslab-3` is an independently built
 artifact for applications that keep `org.locationtech.jts:jts-core:1.20.0` at
 runtime. During `generate-sources`, it selects `WKBReader`, `WKBWriter`,
 `WKTReader`, `WKTWriter`, and package-private `CheckOrdinatesFilter` from the maintained core
@@ -83,14 +83,6 @@ Version `1.21.0-datasyslab-3` adds `WKTReader.forDeclaredDimensions()`, which ma
 geometries tagged Z, M or ZM with that layout, including empty sequences and
 all-NaN Z or M values, and reads untagged coordinates as before. It also makes
 `WKBReader` read a point as empty only when both X and Y are NaN.
-
-Version `1.21.0-datasyslab-4` writes floating-point ordinates with the digits
-needed for a WKT round trip. It preserves fixed and single-precision formatting.
-The WKT and WKB readers also pick up the upstream geometry nesting limit,
-configurable with the `jts.io.maxdepth` system property (default 1000).
-See the [writer fix](https://github.com/jiayuasu/jts/pull/16),
-[upstream revision](https://github.com/locationtech/jts/commit/196280f206187d91b70d0cf34e12ec6b143a4617),
-and [Sedona consumer PR](https://github.com/apache/sedona/pull/3589).
 
 The structure-preserving copy change is maintained in this fork and tracked in
 [jiayuasu/jts#10](https://github.com/jiayuasu/jts/pull/10). Upstream submission is
@@ -176,8 +168,8 @@ Central versions are immutable: use a new suffix for any subsequent correction.
 
 The isolated IO patch has a separate publication scope. Its parent POMs remain
 at the immutable `1.21.0-datasyslab-1` version while the child module explicitly
-uses `1.21.0-datasyslab-4`, so do not deploy the reactor or use `-am`. Create the
-distinct annotated tag `jts-io-patch-1.21.0-datasyslab-4` from the reviewed IO
+uses `1.21.0-datasyslab-3`, so do not deploy the reactor or use `-am`. Create the
+distinct annotated tag `jts-io-patch-1.21.0-datasyslab-3` from the reviewed IO
 patch commit; do not move or replace the existing full-core tag. After local
 verification and explicit release approval, deploy only the module from that tag:
 

@@ -323,7 +323,7 @@ public class WKTReader
   public Geometry read(Reader reader) throws ParseException {
     StreamTokenizer tokenizer = createTokenizer(reader);
     try {
-      return readGeometryTaggedText(tokenizer, 0);
+      return readGeometryTaggedText(tokenizer);
     }
     catch (IOException e) {
       throw new ParseException(e.toString());
@@ -806,12 +806,7 @@ S  */
    *@throws  IOException     if an I/O error occurs
    * @param  tokenizer        tokenizer over a stream of text in Well-known Text
    */
-  private Geometry readGeometryTaggedText(StreamTokenizer tokenizer, int nestingDepth)
-      throws IOException, ParseException {
-    if (nestingDepth > WKBReader.MAX_DEPTH) {
-      throw parseErrorWithLine(tokenizer,
-          "Geometry nesting depth exceeds maximum of " + WKBReader.MAX_DEPTH);
-    }
+  private Geometry readGeometryTaggedText(StreamTokenizer tokenizer) throws IOException, ParseException {
     String type;
 
     EnumSet<Ordinate> ordinateFlags = EnumSet.of(Ordinate.X, Ordinate.Y);
@@ -824,11 +819,10 @@ S  */
     } else if (type.endsWith(WKTConstants.M)) {
       ordinateFlags.add(Ordinate.M);
     }
-    return readGeometryTaggedText(tokenizer, type, ordinateFlags, nestingDepth);
+    return readGeometryTaggedText(tokenizer, type, ordinateFlags);
   }
 
-  private Geometry readGeometryTaggedText(StreamTokenizer tokenizer, String type, EnumSet<Ordinate> ordinateFlags,
-      int nestingDepth)
+  private Geometry readGeometryTaggedText(StreamTokenizer tokenizer, String type, EnumSet<Ordinate> ordinateFlags)
           throws IOException, ParseException {
 
     if (ordinateFlags.size() == 2) {
@@ -870,7 +864,7 @@ S  */
       return readMultiPolygonText(tokenizer, ordinateFlags);
     }
     else if (isTypeName(tokenizer, type, WKTConstants.GEOMETRYCOLLECTION)) {
-      return readGeometryCollectionText(tokenizer, ordinateFlags, nestingDepth);
+      return readGeometryCollectionText(tokenizer, ordinateFlags);
     }
     throw parseErrorWithLine(tokenizer, "Unknown geometry type: " + type);
   }
@@ -1080,15 +1074,14 @@ S  */
    *      token was encountered
    *@throws  IOException     if an I/O error occurs
    */
-  private GeometryCollection readGeometryCollectionText(StreamTokenizer tokenizer, EnumSet<Ordinate> ordinateFlags,
-      int nestingDepth) throws IOException, ParseException {
+  private GeometryCollection readGeometryCollectionText(StreamTokenizer tokenizer, EnumSet<Ordinate> ordinateFlags) throws IOException, ParseException {
     String nextToken = getNextEmptyOrOpener(tokenizer);
     if (nextToken.equals(WKTConstants.EMPTY)) {
       return geometryFactory.createGeometryCollection();
     }
     List<Geometry> geometries = new ArrayList<Geometry>();
     do {
-      Geometry geometry = readGeometryTaggedText(tokenizer, nestingDepth + 1);
+      Geometry geometry = readGeometryTaggedText(tokenizer);
       geometries.add(geometry);
       nextToken = getNextCloserOrComma(tokenizer);
     } while (nextToken.equals(COMMA));

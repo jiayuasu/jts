@@ -24,11 +24,10 @@ import org.locationtech.jts.triangulate.tri.TriangulationBuilder;
 
 /**
  * Computes the Constrained Delaunay Triangulation of polygons.
- * The computed triangulation
- * is a set of triangles covering the polygon,
- * with the polygon edges appearing as triangle sides 
- * and as many as possible of the triangles fulfilling the empty-circumcircle Delaunay rule. 
- * It provides a "best quality" triangulation of the polygon.
+ * The Constrained Delaunay Triangulation of a polygon is a set of triangles
+ * covering the polygon, with the maximum total interior angle over all 
+ * possible triangulations.  It provides the "best quality" triangulation
+ * of the polygon.
  * <p>
  * Holes are supported.
  */
