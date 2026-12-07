@@ -153,8 +153,13 @@ public class WKTWriter
    *  Creates the <code>DecimalFormat</code> used to write <code>double</code>s
    *  with a sufficient number of decimal places.
    *  <p>
-   *  A floating precision model gets {@link OrdinateFormat#DEFAULT}, which
+   *  A floating precision model gets a full-precision formatter
+   *  ({@link OrdinateFormat#MAX_FRACTION_DIGITS} decimal places), which
    *  writes every digit needed to read the same <code>double</code> back.
+   *  It is a new instance rather than {@link OrdinateFormat#DEFAULT}:
+   *  {@link OrdinateFormat#format(double)} is synchronized, so a shared
+   *  instance would serialize every writer in the JVM, and the field is
+   *  writable by applications.
    *  The model's maximum significant digits (16) would otherwise be applied
    *  as a decimal-place limit, which drops digits from ordinates below 1
    *  and writes ordinates below 5E-17 as 0.
@@ -168,7 +173,7 @@ public class WKTWriter
    */
   private static OrdinateFormat createFormatter(PrecisionModel precisionModel) {
     if (precisionModel.getType() == PrecisionModel.FLOATING) {
-      return OrdinateFormat.DEFAULT;
+      return new OrdinateFormat();
     }
     return OrdinateFormat.create(precisionModel.getMaximumSignificantDigits());
   }
